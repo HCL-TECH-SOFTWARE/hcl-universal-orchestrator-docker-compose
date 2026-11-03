@@ -27,11 +27,10 @@ This document includes the following topics:
 ## Package contents
 
 The compressed file contains the following files, scripts, and folder:
-* **docker-compose.yml**: This file defines the UnO services, including console-aio, externalpod, plugins, agentic, and pilot.
+* **docker-compose.yml**: This file defines the UnO services, including console-aio, externalpod, plugins, agentic.
 * **main.env**: This file centralizes configuration parameters, such as registry credentials, connectivity settings, and secrets.
 * **uno.env**: The environment configuration file that contains unparsed values acting as placeholders. During the deployment, the placeholders in this file dynamically pull their concrete data from the values that you specify in the **main.env** file. 
 * **agenticbuilder.env**: This file contains the configuration parameters for the Agentic AI Builder services.
-* **pilot.env**: The file contains the attributes that you configure to connect to AI pilot. 
 * **downloadImages.sh/.ps1**: These scripts download all required images to a portable **.tar** archive.
 * **loadImages.sh/.ps1**: These scripts load images from the **.tar** archive into the local container registry.
 * **engines**: This folder contains the **uno.json** file, which specifies the engine connection configuration.
@@ -52,7 +51,7 @@ Before you begin verify that your environment meets the following requirements. 
 	(Note: Support for the DocumentDB platform is strictly limited to Instance-based clusters only). For more information, see [MongoDB documentation](https://www.mongodb.com/docs/) or [Azure Cosmos DB documentation](https://learn.microsoft.com/en-us/azure/cosmos-db/) or [AWS documentation](https://docs.aws.amazon.com/documentdb/).
 * Enablement of an OIDC provider for authentication. To configure keycloak as the OIDC provider, see [keycloak documentation](https://www.keycloak.org/documentation).
 * Valkey: Version 7 or later is required to configure Agentic AI Builder. 
-* PostgreSQL + pgvector (17): required to configure Agentic AI Builder or AI pilot. For more information, see [Installing Required Dependencies (Valkey and PostgreSQL)](https://help.hcl-software.com/UnO/ContinuousDelivery/UnO%20Agentic%20AI%20Builder/agenticai__installation213.html)
+* PostgreSQL + pgvector (17): required to configure Agentic AI Builder. For more information, see [Installing Required Dependencies (Valkey and PostgreSQL)](https://help.hcl-software.com/UnO/ContinuousDelivery/UnO%20Agentic%20AI%20Builder/agenticai__installation213.html)
 * Create a Keycloak realm named 'uno' with the `uno-service` client configured. 
 * HCL Universal Orchestrator services communicate over TLS. The certificates are automatically generated and stored in the security folder. If you prefer to use specific certificates, you must provide certificates for the following:
 
@@ -85,10 +84,6 @@ The following table describes the optional services that you can activate by usi
 | **agentic-runner-prod** | `agenticbuilder` | — | Agentic AI Builder production runner |
 | **agentic-cm** | `agenticbuilder` | — | Agentic AI Builder configuration manager |
 | **agentic-ams** | `agenticbuilder` | 8000 | Agentic AI Builder AMS |
-| **pilot-core** | `aipilot` | — | AI Pilot Rasa core |
-| **pilot-actions** | `aipilot` | — | AI Pilot Rasa actions |
-| **pilot-nlg** | `aipilot` | — | AI Pilot NLG service |
-| **pilot-backend** | `aipilot` | — | AI Pilot backend (RAG) |
 
 ## Compose profiles
 The following table describes the available compose profiles and the specific services 
@@ -98,7 +93,6 @@ that they start:
 |---------|---------------|
 | *(none)* | Core services only |
 | `agenticbuilder` | Core + Agentic Builder services |
-| `aipilot` | Core + AI Pilot services |
 | `full` | All services |
 
 
@@ -199,18 +193,6 @@ docker compose --env-file main.env --profile agenticbuilder -f docker-compose.ym
 ```
 podman compose --env-file main.env --profile agenticbuilder -f docker-compose.yml up -d
 ```
-* Deployment with AI pilot
-
-To install AI pilot along with the deployment, run the following command:
-
-**Docker**
- ```
-  docker-compose --env-file main.env --profile aipilot -f docker-compose.yml up -d
-  ```
- **Podman**
-  ```
-   podman-compose --env-file main.env --profile aipilot -f docker-compose.yml up -d
- ```
 
 * Deployment with all services
 
@@ -293,8 +275,6 @@ Verify that your system meets the following requirements:
 * An installed instance of Docker Desktop or Podman Desktop on each server where you want to install HCL Universal Orchestrator.
 
 This configuration ensures high availability. It protects your environment from downtime so that if a single instance fails, the other instances continue to process workloads. A load balancer or DNS mechanism manages the user access and workload distribution over the servers.
-
-**Note**: The AI pilot feature is not supported in an active-active environment.
 
 The following procedure steps explain how to install the instances on two new servers. This procedure refers to the already installed instance as the primary server. The two servers where you install the additional instances are referred to as Replica A and Replica B.
 
