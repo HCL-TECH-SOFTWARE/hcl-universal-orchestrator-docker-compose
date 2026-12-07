@@ -40,7 +40,7 @@ openssl genrsa -out tls.key 4096
 
 echo "Generating server certificate signing request (CSR)..."
 openssl req -new -key tls.key -out server.csr -subj "/CN=UNO CUSTOM Server" \
--addext "subjectAltName = DNS.1:127.0.0.1,DNS.2:localhost,DNS.3:hcl-uno-console-aio,DNS.4:hcl-uno-externalpod,DNS.5:hcl-uno-keycloak-ssl,DNS.6:hcl-uno-mongodb-server,DNS.7:hcl-uno-kafka-0,DNS.8:hcl-uno-agentic-runner-prod,DNS.9:hcl-uno-agentic-runner-test,DNS.10:hcl-uno-agentic-cm,DNS.11:hcl-uno-agentic-ams,DNS.12:hcl-uno-valkey,DNS.13:hcl-uno-pgvector,DNS.14:hcl-uno-pilot-core,DNS.15:hcl-uno-pilot-actions,DNS.16:hcl-uno-pilot-nlg,DNS.17:hcl-uno-pilot-backend"
+-addext "subjectAltName = DNS.1:127.0.0.1,DNS.2:localhost,DNS.3:hcl-uno-console-aio,DNS.4:hcl-uno-externalpod,DNS.5:hcl-uno-keycloak-ssl,DNS.6:hcl-uno-mongodb-server,DNS.7:hcl-uno-kafka-0,DNS.8:hcl-uno-agentic-runner-prod,DNS.9:hcl-uno-agentic-runner-test,DNS.10:hcl-uno-agentic-cm,DNS.11:hcl-uno-agentic-ams,DNS.12:hcl-uno-valkey,DNS.13:hcl-uno-pgvector"
 
 echo "Generating server certificate signed by CA..."
 openssl x509 -req -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial \
@@ -56,7 +56,6 @@ rm -rf mongo_ssl
 rm -rf kafka_ssl
 rm -rf keycloak_ssl
 rm -rf agenticbuilder
-rm -rf pilot
 rm -rf pgvector_ssl
 rm -rf valkey_ssl
 
@@ -132,15 +131,6 @@ mkdir valkey_ssl
 cp -r ca.crt  valkey_ssl/ca.crt
 cp -r tls.crt valkey_ssl/tls.crt
 cp -r tls.key valkey_ssl/tls.key
-
-echo "Copying Pilot certs files"
-mkdir pilot
-mkdir pilot/CAcerts
-cp -r ca.crt  pilot/ca.tls
-cp -r ca.crt  pilot/cacert.pem
-cp -r ca.crt  pilot/CAcerts/ca.crt
-cp -r tls.crt pilot/tls.crt
-cp -r tls.key pilot/tls.key
 
 echo "Creating JWT directory for Agentic Builder"
 mkdir -p agenticbuilder/jwt

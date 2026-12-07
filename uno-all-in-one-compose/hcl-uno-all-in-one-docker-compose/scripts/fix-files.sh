@@ -18,10 +18,6 @@ cp /pgvector/postgres_schema.sql /pgvector/postgres_schema.sql.bkp
 sed -i "s/\${AGENTICBUILDER_PGUSER}/$AGENTICBUILDER_PGUSER/g" /pgvector/postgres_schema.sql
 sed -i "s/\${AGENTICBUILDER_PGPASSWORD}/$AGENTICBUILDER_PGPASSWORD/g" /pgvector/postgres_schema.sql
 sed -i "s/\${AGENTICBUILDER_DB}/$AGENTICBUILDER_DB/g" /pgvector/postgres_schema.sql
-sed -i "s/\${PILOT_PGUSER}/$PILOT_PGUSER/g" /pgvector/postgres_schema.sql
-sed -i "s/\${PILOT_PGPASSWORD}/$PILOT_PGPASSWORD/g" /pgvector/postgres_schema.sql
-sed -i "s/\${PILOT_DB}/$PILOT_DB/g" /pgvector/postgres_schema.sql
 sed -i "s/\${RAG_PGUSER}/$RAG_PGUSER/g" /pgvector/postgres_schema.sql
 sed -i "s/\${RAG_PGPASSWORD}/$RAG_PGPASSWORD/g" /pgvector/postgres_schema.sql
 sed -i "s/\${RAG_DB}/$RAG_DB/g" /pgvector/postgres_schema.sql
-
