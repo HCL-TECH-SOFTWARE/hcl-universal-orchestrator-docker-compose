@@ -165,19 +165,28 @@ that they start:
 |UNO_HOST_IP | Specify the machine IP. |
 |UNO_PUBLIC_URL | Specify the public URL or endpoint managed by your load balancer that routes traffic across the cluster of  replicas.  |
 
-  **Note:** To activate the Agentic AI Builder within your deployment, customize the following attributes in the **agenticbuilder.env** file.
-|Attributes |
-|-------|
-|VALKEY_HOST|
-|VALKEY_PORT|
-|VALKEY_PASSWORD|
-|POSTGRES_HOST|
-|POSTGRES_PORT|
-|POSTGRES_USER|
-|POSTGRES_PASSWORD|
-|OIDC_SERVER_URL|
+**Notes:** 
+  * To enable the Agentic AI Builder in your deployment, configure these attributes in the **agenticbuilder.env** file.
+	|Attributes |
+	|-------|
+	|VALKEY_HOST|
+	|VALKEY_PORT|
+	|VALKEY_PASSWORD|
+	|POSTGRES_HOST|
+	|POSTGRES_PORT|
+	|POSTGRES_USER|
+	|POSTGRES_PASSWORD|
+	|OIDC_SERVER_URL|
 
+  * To enable generative AI (GenAI) in your deployment, configure these attributes in the **main.env** file:
 
+	a. In the GENAI section, set **UNO_GENAI_CLIENT_ENABLED** to `true`.
+
+	b. Ensure that **UNO_GENAI_CLIENT_URL** is set to `https://genai.services.hcluno.cloud`.
+
+	c. For **UNO_GENAI_LICENSE_CUSTOM_KEY**, specify the license key that you received from HCL Support.
+
+  		
 7. Run the following command to start the deployment.
 
 **Docker**:
