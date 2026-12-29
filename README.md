@@ -71,14 +71,17 @@ Before you begin verify that your environment meets the following requirements. 
 * Registry Certificates: Download the required SSL/TLS certificate from the container registry, and save it to the `cert` directory in your home directory before you run the installation.
 * Hardware requirements
 
-| Hardware resource | HCL Universal Orchestrator | Additional: Agentic AI builder |
-| :---: | :---: | :---: |
-| RAM | 16 GB | 4 GB |
-| CPU | 4 cores | 2 cores |
-| Disk space | 50 GB | 18 GB |
+| Hardware resource | HCL Universal Orchestrator | Additional: Agentic AI Builder | Additional: Agentic Fabric (Core / without Langfuse) | Additional: Agentic Fabric (with Langfuse) |
+| :---: | :---: | :---: | :---: | :---: |
+| RAM | 16 GB | 4 GB | 6–8 GB | 12 GB |
+| CPU | 4 cores | 2 cores | 4 cores | 6 cores |
+| Disk space | 50 GB | 18 GB | 20 GB | 60–120 GB |
 
 These values represent the minimum system requirements. You can tune the resource limits in Docker compose based on your specific requirements.
 
+> **Notes for Agentic Fabric:**
+> * **Without Langfuse (Core Fabric):** Observed idle usage is ~3.5 GB RAM and ~1.2–1.6 CPU cores (`agntcy-apiserver` alone uses ~1–1.5 cores). Disk space covers container images plus a 10 GB Zot PVC.
+> * **With Langfuse enabled:** Observed idle usage is ~6.1 GB RAM and ~1.6–1.9 CPU cores. Default Kubernetes/storage PVCs provision 118 GB (50 GB S3 + 20 GB Postgres + 20 GB Keeper + 10 GB ClickHouse + 8 GB Redis + 10 GB Zot).
 	
 
 ## Services overview
