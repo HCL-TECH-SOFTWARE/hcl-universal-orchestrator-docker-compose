@@ -27,17 +27,20 @@ This document includes the following topics:
 ## Package contents
 
 The compressed file contains the following files, scripts, and folder:
-* **docker-compose.yml**: This file defines the UnO services, including console-aio, externalpod, plugins, and agentic.
+* **docker-compose.yml**: This file defines the UnO services, including console-aio, externalpod, plugins, and agentic fabric.
 * **main.env**: This file centralizes configuration parameters, such as registry credentials, connectivity settings, and secrets.
 * **uno.env**: The environment configuration file that contains unparsed values acting as placeholders. During the deployment, the placeholders in this file dynamically pull their concrete data from the values that you specify in the **main.env** file. 
 * **agenticbuilder.env**: This file contains the configuration parameters for the Agentic AI Builder services.
+* **fabric.env**: This file contains the environment configuration parameters for the Agentic Fabric services.
 * **downloadImages.sh/.ps1**: These scripts download all required images to a portable **.tar** archive.
 * **loadImages.sh/.ps1**: These scripts load images from the **.tar** archive into the local container registry.
 * **engines**: This folder contains the **uno.json** file, which specifies the engine connection configuration.
 * **scripts**: The folder contains the following scripts:
     *    **generate-certs.sh**: Automatically generates all TLS certificates during the first installation.
     * **fix-files.sh**: Fixes PGVector file permissions and applies the database configuration.
+	* **fix-fabric-files.sh**: Validates required secrets, builds the combined CA bundle, and sets key permissions for non-root containers.
 * **security**: Stores the TLS certificates that are automatically generated during deployment.
+* **pgvector**: This folder contains fabric_schema.sql, which creates the Agentic Fabric databases and roles without modifying the existing agentic or RAG databases.
 
 
 
@@ -68,14 +71,17 @@ Before you begin verify that your environment meets the following requirements. 
 * Registry Certificates: Download the required SSL/TLS certificate from the container registry, and save it to the `cert` directory in your home directory before you run the installation.
 * Hardware requirements
 
-| Hardware resource | HCL Universal Orchestrator | Additional: Agentic AI builder |
-| :---: | :---: | :---: |
-| RAM | 16 GB | 4 GB |
-| CPU | 4 cores | 2 cores |
-| Disk space | 50 GB | 18 GB |
+| Hardware resource | HCL Universal Orchestrator | Additional: Agentic AI Builder | Additional: Agentic Fabric (Core / without Langfuse) | Additional: Agentic Fabric (with Langfuse) |
+| :---: | :---: | :---: | :---: | :---: |
+| RAM | 16 GB | 4 GB | 6–8 GB | 12 GB |
+| CPU | 4 cores | 2 cores | 4 cores | 6 cores |
+| Disk space | 50 GB | 18 GB | 20 GB | 60–120 GB |
 
 These values represent the minimum system requirements. You can tune the resource limits in Docker compose based on your specific requirements.
 
+> **Notes for Agentic Fabric:**
+> * **Without Langfuse (Core Fabric):** Observed idle usage is ~3.5 GB RAM and ~1.2–1.6 CPU cores (`agntcy-apiserver` alone uses ~1–1.5 cores). Disk space covers container images plus a 10 GB Zot PVC.
+> * **With Langfuse enabled:** Observed idle usage is ~6.1 GB RAM and ~1.6–1.9 CPU cores. Default Kubernetes/storage PVCs provision 118 GB (50 GB S3 + 20 GB Postgres + 20 GB Keeper + 10 GB ClickHouse + 8 GB Redis + 10 GB Zot).
 	
 
 ## Services overview
@@ -100,6 +106,15 @@ The following table describes the optional services that you can activate by usi
 | **agentic-cm** | `agenticbuilder` | — | Agentic AI Builder configuration manager |
 | **agentic-ams** | `agenticbuilder` | 8000 | Agentic AI Builder AMS |
 
+| Service | Profile | Port | Description |
+|---------|---------|------|-------------|
+| **ClickHouse** | `fabric` | 8123, 9000 | Stores trace analytics for Langfuse |
+| **MinIO** | `fabric` | — | S3-compatible object storage |
+| **OPA (Open Policy Agent)** | `fabric` | — | Handles policy and access control rules |
+| **LiteLLM AI Gateway** | `fabric` | — | Routes and manages requests to AI models |
+| **Redpanda Connect** | `fabric` | — | Audit fanout consumer for event processing |
+| **mem0** | `fabric` | — | Manages AI memory and context |
+
 ## Compose profiles
 The following table describes the available compose profiles and the specific services 
 that they start:
@@ -108,6 +123,7 @@ that they start:
 |---------|---------------|
 | *(none)* | Core services only |
 | `agenticbuilder` | Core + Agentic Builder services |
+| `fabric` | Core + Agentic Fabric services |
 | `full` | All services |
 
 
@@ -217,6 +233,22 @@ docker compose --env-file main.env --profile agenticbuilder -f docker-compose.ym
 ```
 podman compose --env-file main.env --profile agenticbuilder -f docker-compose.yml up -d
 ```
+
+
+* Deployment with Agentic Fabric
+
+To install Agentic Fabric along with the deployment, run the following command:
+
+**Docker:**
+
+```
+docker compose --env-file main.env --profile fabric -f docker-compose.yml up -d
+```
+**Podman**:
+```
+podman compose --env-file main.env --profile fabric -f docker-compose.yml up -d
+```
+
 
 * Deployment with all services
 
